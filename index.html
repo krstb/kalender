@@ -128,7 +128,8 @@
             <button id="prev-month" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <h1 id="month-year" class="text-xl sm:text-2xl font-bold text-gray-800 text-center"></h1>
+            <!-- Klickbarer Header: Springt zum aktuellen Monat/Tag -->
+            <h1 id="month-year" title="Zum heutigen Datum springen" class="text-xl sm:text-2xl font-bold text-gray-800 text-center cursor-pointer hover:opacity-75 transition-opacity"></h1>
             <button id="next-month" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
             </button>
@@ -268,13 +269,11 @@
             const dIM = new Date(y, m + 1, 0).getDate();
             let sO = (fD.getDay() || 7) - 1;
 
-            // 1. Erste Zeile: KW und leere Tage vor dem 1. des Monats
             calendarGridWrapper.insertAdjacentHTML('beforeend', `<div class="aspect-square flex items-center justify-center font-bold text-gray-500">${getWeekNumber(fD)}</div>`);
             for (let i = 0; i < sO; i++) {
                 calendarGridWrapper.insertAdjacentHTML('beforeend', '<div class="aspect-square"></div>');
             }
 
-            // 2. Alle Tage des Monats rendern
             for (let day = 1; day <= dIM; day++) {
                 const date = new Date(y, m, day); 
                 const dateKey = getLocalDayKey(date);
@@ -293,13 +292,11 @@
                 calendarGridWrapper.appendChild(dayEl);
             }
 
-            // 3. Fixierung: Immer auf exakt 6 Zeilen (42 Tageszellen) auffüllen
             const totalRenderedDays = sO + dIM;
             const remainingEmptyDays = 42 - totalRenderedDays;
             
             for (let i = 0; i < remainingEmptyDays; i++) {
                 const currentDayIndex = totalRenderedDays + i;
-                // Nach jedem Sonntag (alle 7 Tage) eine neue KW-Zelle einfügen
                 if (currentDayIndex % 7 === 0) {
                     const daysAfterMonthEnd = currentDayIndex - totalRenderedDays;
                     const nextWeekDate = new Date(y, m + 1, 1 + daysAfterMonthEnd);
@@ -314,6 +311,13 @@
 
         prevMonthBtn.onclick = () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); };
         nextMonthBtn.onclick = () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); };
+        
+        // Klick auf das Datum setzt currentDate wieder auf "heute" und rendert neu
+        monthYearEl.onclick = () => {
+            currentDate = new Date();
+            renderCalendar();
+        };
+
         renderCalendar();
     </script>
 </body>
