@@ -79,14 +79,17 @@
     </script>
 
     <style>
-        html {background-color: #000000 !important;
-              overscroll-behavior-y: none;
+        html {
+            background-color: #000000 !important;
+            overscroll-behavior-y: none;
         }
         
         body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        .event-1 { background-color: #bfdbfe; }
-        .event-2 { background-color: #bbf7d0; }
-        .event-3 { background-color: #fef08a; }
+        .event-1 { background-color: #bfdbfe; } /* Blau */
+        .event-2 { background-color: #bbf7d0; } /* Grün */
+        .event-3 { background-color: #fef08a; } /* Gelb */
+        .event-4 { background-color: #F480C2; } /* Rosa für Muster 1 */
+        .event-5 { background-color: #fed7aa; } /* Orange für Muster 2 */
         .event-none { background-color: #f3f4f6; }
         .holiday-text { color: #dc2626 !important; font-weight: bold; position: relative; z-index: 20; }
         .day.today { box-shadow: 0 0 0 2px #3b82f6; position: relative; z-index: 30; }
@@ -99,12 +102,11 @@
             font-size: 11px; font-weight: 600; padding: 0 20px; border-radius: 8px; height: 32px;
             display: inline-flex; align-items: center; justify-content: center;
         }
-        /* Spezifische Anpassung für den Abmeldebutton laut Wunsch */
         #logoutBtnTop {
             font-size: 10px; 
             background: transparent !important; 
             border: none !important; 
-            color: #2563eb !important; /* Blue-600 */
+            color: #2563eb !important;
             padding: 0;
             box-shadow: none !important;
         }
@@ -143,10 +145,12 @@
             <p id="current-week-event" class="text-xl sm:text-2xl font-bold text-blue-900 mt-1"></p>
         </div>
 
-        <div class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-gray-700">
+             <div class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-gray-700">
              <div class="flex items-center"><span class="w-4 h-4 rounded-full event-1 mr-2"></span>Schlössle</div>
              <div class="flex items-center"><span class="w-4 h-4 rounded-full event-2 mr-2"></span>Kursana</div>
              <div class="flex items-center"><span class="w-4 h-4 rounded-full event-3 mr-2"></span>Keskin</div>
+             <!-- <div class="flex items-center"><span class="w-4 h-4 rounded-full event-4 mr-2"></span>Muster 1</div>  -->
+             <!-- <div class="flex items-center"><span class="w-4 h-4 rounded-full event-5 mr-2"></span>Muster 2</div>  -->
              <div class="flex items-center">
                 <span class="w-4 h-4 rounded-full bg-gray-100 mr-2 border border-gray-400 flex items-center justify-center">
                     <span class="text-xs font-bold holiday-text">F</span>
@@ -180,7 +184,15 @@
         let currentDate = new Date(); 
         let selectedDateKey = null; 
         let editIndex = null;
-        const events = [{ name: 'Schlössle', class: 'event-1' }, { name: 'Kursana', class: 'event-2' }, { name: 'Keskin', class: 'event-3' }];
+
+        const events = [
+            { name: 'Schlössle', class: 'event-1' }, 
+            { name: 'Kursana', class: 'event-2' }, 
+            { name: 'Keskin', class: 'event-3' },
+            { name: 'Muster 1', class: 'event-4' },
+            { name: 'Muster 2', class: 'event-5' }
+        ];
+
         const REFERENCE_MONDAY = new Date(2025, 0, 13);
         const MS_PER_DAY = 1000 * 60 * 60 * 24;
         const CYCLE_DAYS = 42;
@@ -239,7 +251,14 @@
             else {
                 const diff = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(REFERENCE_MONDAY.getFullYear(), REFERENCE_MONDAY.getMonth(), REFERENCE_MONDAY.getDate())) / MS_PER_DAY);
                 let idx = ((diff % CYCLE_DAYS) + CYCLE_DAYS) % CYCLE_DAYS;
-                if (idx < 7) res = Object.assign({}, events[0]); else if (idx < 14) res = Object.assign({}, events[1]); else if (idx <= 20) res = Object.assign({}, events[2]); else res = { name: 'kein Ereignis', class: 'event-none' };
+                
+                // Jeweils 7 Tage (eine volle Kalenderwoche) pro Event im 42-Tage-Zyklus:
+                if (idx < 7) res = Object.assign({}, events[0]);        // Woche 1: Schlössle
+                else if (idx < 14) res = Object.assign({}, events[1]);   // Woche 2: Kursana
+                else if (idx < 21) res = Object.assign({}, events[2]);   // Woche 3: Keskin
+                // else if (idx < 28) res = Object.assign({}, events[3]);   // Woche 4: Muster 1
+                // else if (idx < 35) res = Object.assign({}, events[4]);   // Woche 5: Muster 2
+                else res = { name: 'kein Ereignis', class: 'event-none' }; // Woche 6: Pause
             }
             const h = getHolidayName(d);
             if (h) { res.isHoliday = true; res.holidayName = h; res.name = `Feiertag (${h})`; }
