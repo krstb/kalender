@@ -129,7 +129,10 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
             <!-- Klickbarer Header: Springt zum aktuellen Monat/Tag -->
-            <h1 id="month-year" title="Zum heutigen Datum springen" class="text-xl sm:text-2xl font-bold text-gray-800 text-center cursor-pointer hover:opacity-75 transition-opacity"></h1>
+            <h1 id="month-year" title="aktuelles Datum aufrufen" class="text-xl sm:text-2xl font-bold text-gray-800 text-center hover:text-blue-800 hover:bg-blue-50 px-2 py-1 rounded transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                <span id="month-year-label"></span>
+                <span id="month-year-arrow" class="text-xs opacity-75 hidden">⇄</span>
+            </h1>
             <button id="next-month" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
             </button>
@@ -173,6 +176,8 @@
 
     <script>
         const monthYearEl = document.getElementById('month-year');
+        const monthYearLabelEl = document.getElementById('month-year-label');
+        const monthYearArrowEl = document.getElementById('month-year-arrow');
         const calendarGridWrapper = document.getElementById('calendar-grid-wrapper');
         const prevMonthBtn = document.getElementById('prev-month');
         const nextMonthBtn = document.getElementById('next-month');
@@ -263,7 +268,17 @@
         function renderCalendar() {
             calendarGridWrapper.innerHTML = ''; 
             const y = currentDate.getFullYear(), m = currentDate.getMonth();
-            monthYearEl.textContent = `${currentDate.toLocaleString('de-DE', { month: 'long' })} ${y}`;
+            const now = new Date();
+            const isCurrentMonth = (y === now.getFullYear() && m === now.getMonth());
+
+            monthYearLabelEl.textContent = `${currentDate.toLocaleString('de-DE', { month: 'long' })} ${y}`;
+            if (isCurrentMonth) {
+                monthYearEl.classList.add('text-blue-600');
+                monthYearArrowEl.classList.add('hidden');
+            } else {
+                monthYearEl.classList.remove('text-blue-600');
+                monthYearArrowEl.classList.remove('hidden');
+            }
             
             const fD = new Date(y, m, 1); 
             const dIM = new Date(y, m + 1, 0).getDate();
